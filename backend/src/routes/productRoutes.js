@@ -1,8 +1,9 @@
 import express from "express";
-import { getProducts } from "../controllers/productController.js";
+import { searchProducts } from "../controllers/productController.js";
+import authMiddleware from "../middlewares/authMiddleware.js";
 
 const router = express.Router();
 
-router.post("/products", getProducts);
+router.post("/search", authMiddleware, searchProducts);
 
 export default router;

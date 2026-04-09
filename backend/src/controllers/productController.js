@@ -2,7 +2,7 @@ import { generateEmbedding } from "../services/embeddingService.js";
 import { findRelevantProducts } from "../services/searchService.js";
 import { generateAIResponse } from "../services/aiService.js";
 
-export async function getProducts(req, res, next) {
+export async function searchProducts(req, res, next) {
   const { prompt } = req.body;
 
   if (!prompt) {

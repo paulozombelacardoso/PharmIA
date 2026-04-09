@@ -1,50 +1,34 @@
 import express from "express";
-import clientGimini from "./cliente.js";
+import cors from "cors";
+import dotenv from "dotenv";
+import connectDB from "./src/config/db.js";
+import productRoutes from "./src/routes/productRoutes.js";
+import errorHandler from "./src/middlewares/errorHandler.js";
 
-import dotenv from 'dotenv'
 dotenv.config();
 
+// Conectar ao Banco de Dados
+connectDB();
 
 const app = express();
+
+// Middlewares
+app.use(cors());
 app.use(express.json());
 
-const PORT = process.env.PORT;
+// Rotas
+app.use("/api", productRoutes);
 
-app.post('/api/gemini', async (req, res) =>
-{
-    const {prompt} = req.body;
-    
-    if (!prompt) {
-        return res.status(400).json({ error: 'Prompt é obrigatório' });
-    }
-    
-    try {
-        const response = await clientGimini(prompt);
-        
-        // Extrai o texto da resposta
-        const responseText = response.candidates[0]?.content?.parts[0]?.text;
-        
-        if (!responseText) {
-            throw new Error('Resposta vazia do Gemini');
-        }
-        
-        // Parse do JSON retornado
-        const jsonResponse = JSON.parse(responseText);
-        
-        res.status(200).json(jsonResponse);
-    } catch (error) {
-        console.error('Erro ao chamar Gemini API:', error.message);
-        res.status(500).json({ 
-            error: 'Erro ao processar solicitação', 
-            details: error.message 
-        });
-    }
+// Rota de teste
+app.get("/", (req, res) => {
+  res.send("API do Sistema de Busca Inteligente de Produtos está rodando...");
 });
 
-app.listen(PORT, (error) =>
-{
-    if (error)
-        console.log(`SomeTing get Wrong With Server`);
-    else
-        console.log(`Server is Running in Port ${PORT}`);
+// Middleware de tratamento de erro
+app.use(errorHandler);
+
+const PORT = process.env.PORT || 3000;
+
+app.listen(PORT, () => {
+  console.log(`Servidor rodando na porta ${PORT}`);
 });

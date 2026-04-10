@@ -24,7 +24,10 @@ const acceptCodeSchema = joi.object({
     min(5).
     max(60).
     email(),
-    providedCode: joi.number().required()
+    providedCode: joi.alternatives().try(
+        joi.number(),
+        joi.string().pattern(/^\d+$/).message('Código deve conter apenas números').custom((value) => Number(value))
+    ).required()
 });
 
 const changePasswordSchema = joi.object({
